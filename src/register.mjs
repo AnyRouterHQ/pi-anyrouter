@@ -1,5 +1,6 @@
 import { API_KEY_ENV, OFFICIAL_BASE_URL, PROVIDER_ID, PROVIDER_NAME, attributionHeaders } from "./config.mjs"
 import { fetchCatalog } from "./catalog.mjs"
+import { oauthConfig } from "./login.mjs"
 
 /**
  * Legacy `registerProvider(name, config)` form.
@@ -27,6 +28,7 @@ export function providerConfig() {
     api: "openai-completions",
     headers: attributionHeaders(),
     refreshModels,
+    oauth: oauthConfig(),
   }
 }
 
@@ -42,7 +44,11 @@ export async function refreshModels(context) {
   // A saved list, including an empty one, is that snapshot.
   if (context?.allowNetwork === false) return restoredModels(context.stored)
   const apiKey =
-    context?.credential?.type === "api_key" ? context.credential.key : (process.env[API_KEY_ENV] ?? "")
+    context?.credential?.type === "api_key"
+      ? context.credential.key
+      : context?.credential?.type === "oauth"
+        ? context.credential.access
+        : (process.env[API_KEY_ENV] ?? "")
   const models = await fetchCatalog(OFFICIAL_BASE_URL, apiKey, context?.signal, { force: context?.force === true })
   if (context?.signal?.aborted) return undefined
   if (typeof context?.publish === "function") {

@@ -43,6 +43,17 @@ pi --provider anyrouter --model openai/gpt-5.4-mini
 - `/model` inside pi opens the picker, which lists the live catalog.
 - `/mcp` lists the MCP servers configured for the session, including AnyRouter when its MCP is set up.
 
+## Sign in
+
+Run `/login` in pi and pick AnyRouter. The extension runs the device-code flow:
+pi shows a short code and a link, you approve it in the browser, and the new
+`sk-ar-v1-` key is saved in pi's own auth file (`~/.pi/agent/auth.json`). The
+key does not expire. Run `/logout` to remove it.
+
+Without `/login`, the extension still reads `ANYROUTER_API_KEY` from the
+environment. A key saved by `/login` takes precedence over the env key, which
+is pi's normal credential order.
+
 ## Prefer not to install a plugin?
 
 The AnyRouter CLI sets up the same provider without this package. It writes the config, sets `ANYROUTER_API_KEY` and starts pi:
